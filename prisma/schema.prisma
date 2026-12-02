@@ -1,0 +1,507 @@
+// The Lord Erroll Gourmet Restaurant — reservations data model.
+//
+// Dates and times of a visit are stored as Nairobi wall-clock strings ("2026-12-25",
+// "19:30") because that is how the restaurant thinks about them; `startsAt` holds the
+// same moment as a real timestamp for reminders and sorting.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Floor: sections, tables, services, special dates ────────────────────
+
+model Section {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  name      String
+  blurb     String  @default("")
+  photoUrl  String?
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  tables   DiningTable[]
+  bookings Booking[]
+}
+
+model DiningTable {
+  id        String  @id @default(cuid())
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  name      String
+  seats     Int
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  bookings Booking[]
+
+  @@index([sectionId])
+}
+
+/// A service period (lunch, afternoon tea, dinner). A booking holds its seats for the
+/// whole service; `maxCoversPerSlot` paces arrivals (0 = no pacing limit).
+model Service {
+  id               String  @id @default(cuid())
+  key              String  @unique
+  name             String
+  startTime        String
+  /// Last seating time.
+  endTime          String
+  slotMinutes      Int     @default(30)
+  /// Days of the week this service runs: 0 = Sunday … 6 = Saturday.
+  days             Int[]
+  maxCoversPerSlot Int     @default(0)
+  active           Boolean @default(true)
+  sortOrder        Int     @default(0)
+}
+
+enum SpecialKind {
+  BLACKOUT
+  SPECIAL
+}
+
+model SpecialDate {
+  id             String      @id @default(cuid())
+  date           String      @unique
+  kind           SpecialKind
+  label          String
+  /// Shown to guests on the calendar and in the booking flow.
+  note           String      @default("")
+  /// SPECIAL only: service keys that are closed that day.
+  closedServices String[]
+  /// SPECIAL only: guests must take the set menu (no à la carte).
+  setMenuOnly    Boolean     @default(false)
+}
+
+// ─── Content: offers, Christmas menu, add-ons, photos ────────────────────
+
+model Offer {
+  id         String   @id @default(cuid())
+  title      String
+  summary    String
+  details    String   @default("")
+  priceLabel String   @default("")
+  /// Occasion slug the "Book this offer" button pre-selects.
+  occasion   String   @default("")
+  imageUrl   String?
+  validFrom  String?
+  validTo    String?
+  active     Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  /// Seeded sample content the restaurant has not confirmed yet.
+  sample     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  bookings Booking[]
+}
+
+model MenuCourse {
+  id        String  @id @default(cuid())
+  name      String
+  note      String  @default("")
+  sortOrder Int     @default(0)
+
+  dishes MenuDish[]
+}
+
+model MenuDish {
+  id            String     @id @default(cuid())
+  courseId      String
+  course        MenuCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  name          String
+  description   String     @default("")
+  /// vegetarian | vegan | gluten-free | contains-nuts | dairy-free | halal
+  tags          String[]
+  supplementKes Int        @default(0)
+  active        Boolean    @default(true)
+  sortOrder     Int        @default(0)
+
+  @@index([courseId])
+}
+
+enum AddOnKind {
+  DRINKS
+  CAKE
+  EXTRA
+}
+
+enum AddOnUnit {
+  PER_GUEST
+  PER_ITEM
+}
+
+model AddOn {
+  id          String    @id @default(cuid())
+  name        String
+  description String    @default("")
+  kind        AddOnKind
+  unit        AddOnUnit @default(PER_ITEM)
+  priceKes    Int
+  active      Boolean   @default(true)
+  sortOrder   Int       @default(0)
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String
+  /// verandah | garden | dining | bar | food | events
+  area      String
+  inGallery Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// ─── Bookings ────────────────────────────────────────────────────────────
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  /// The deposit was not paid before the hold ran out; the seats were released.
+  EXPIRED
+}
+
+enum MenuMode {
+  SET_MENU
+  PER_GUEST
+  A_LA_CARTE
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  ref         String        @unique
+  /// Secret in the guest's manage link.
+  token       String        @unique
+  status      BookingStatus
+  /// ONLINE or STAFF (taken by phone / in person).
+  source      String        @default("ONLINE")
+  occasion    String
+  date        String
+  serviceKey  String
+  time        String
+  startsAt    DateTime
+  guests      Int
+  sectionId   String?
+  section     Section?      @relation(fields: [sectionId], references: [id])
+  /// What the guest asked for: a section slug, or "none".
+  sectionPref String        @default("none")
+  tableId     String?
+  table       DiningTable?  @relation(fields: [tableId], references: [id])
+  offerId     String?
+  offer       Offer?        @relation(fields: [offerId], references: [id])
+
+  menuMode    MenuMode
+  /// Snapshot at booking time: { title, pricePerHeadKes, guests: [{ label, choices, dietary, allergies }] }.
+  menu        Json
+  /// Snapshot: [{ id, name, unit, qty, unitKes, totalKes }].
+  addOns      Json
+
+  name        String
+  phone       String
+  email       String
+  requests    String        @default("")
+  staffNotes  String        @default("")
+
+  totalKes    Int
+  depositKes  Int
+  /// Human-readable line explaining how the deposit was worked out.
+  depositRule String        @default("")
+
+  policyVersion    String    @default("")
+  policyAcceptedAt DateTime?
+  holdExpiresAt    DateTime?
+  confirmedAt      DateTime?
+  cancelledAt      DateTime?
+  cancelReason     String    @default("")
+  cancelledBy      String    @default("")
+
+  reminder48At DateTime?
+  reminderDayAt DateTime?
+  thankYouAt   DateTime?
+  /// Set when personal details are erased after the retention period.
+  anonymizedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments Payment[]
+
+  @@index([date, serviceKey])
+  @@index([status])
+  @@index([phone])
+}
+
+// ─── Payments ────────────────────────────────────────────────────────────
+
+enum PaymentPurpose {
+  BOOKING
+  ENQUIRY
+  GIFT_CARD
+}
+
+enum PaymentMethod {
+  MPESA
+  PAYSTACK
+  /// Cash, bank transfer or card machine, recorded by staff.
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+model Payment {
+  id            String         @id @default(cuid())
+  receiptNo     String?        @unique
+  purpose       PaymentPurpose
+  bookingId     String?
+  booking       Booking?       @relation(fields: [bookingId], references: [id])
+  enquiryId     String?
+  enquiry       Enquiry?       @relation(fields: [enquiryId], references: [id])
+  giftCardId    String?
+  giftCard      GiftCard?      @relation(fields: [giftCardId], references: [id])
+  method        PaymentMethod
+  status        PaymentStatus  @default(PENDING)
+  amountKes     Int
+  phone         String?
+  email         String?
+  payerName     String         @default("")
+  /// M-Pesa CheckoutRequestID or Paystack reference.
+  providerRef   String?        @unique
+  /// M-Pesa receipt number or Paystack transaction id. Unique, so one payment can never confirm two bookings.
+  providerTxnId String?        @unique
+  failureReason String?
+  rawCallback   Json?
+  refundedKes   Int            @default(0)
+  forfeitedAt   DateTime?
+  forfeitNote   String         @default("")
+  /// Set when staff need to act (paid after the hold expired, duplicate payment, refund due after a cancellation).
+  attention     String?
+  createdAt     DateTime       @default(now())
+  paidAt        DateTime?
+
+  refunds Refund[]
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Refund {
+  id          String   @id @default(cuid())
+  paymentId   String
+  payment     Payment  @relation(fields: [paymentId], references: [id])
+  amountKes   Int
+  reason      String
+  /// How the money went back: "Paystack refund", "M-Pesa reversal", "Cash", …
+  channel     String
+  providerRef String?
+  byLabel     String
+  createdAt   DateTime @default(now())
+
+  @@index([paymentId])
+}
+
+// ─── Large group and event enquiries ─────────────────────────────────────
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTE_SENT
+  DEPOSIT_PAID
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Enquiry {
+  id            String        @id @default(cuid())
+  ref           String        @unique
+  token         String        @unique
+  status        EnquiryStatus @default(NEW)
+  contactName   String
+  company       String        @default("")
+  phone         String
+  email         String
+  eventType     String
+  preferredDate String
+  altDate       String        @default("")
+  guests        Int
+  budget        String        @default("")
+  menuPref      String        @default("")
+  services      String[]
+  notes         String        @default("")
+  staffNotes    String        @default("")
+  quoteKes      Int?
+  depositKes    Int?
+  quoteNote     String        @default("")
+  quoteSentAt   DateTime?
+  anonymizedAt  DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  payments Payment[]
+
+  @@index([status])
+}
+
+// ─── Gift cards ──────────────────────────────────────────────────────────
+
+enum GiftCardStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  REDEEMED
+  VOID
+}
+
+model GiftCard {
+  id             String         @id @default(cuid())
+  /// Printed on the card and typed by staff to redeem: LE-XXXX-XXXX-XXXX.
+  code           String         @unique
+  /// Secret in the view link.
+  token          String         @unique
+  status         GiftCardStatus @default(PENDING_PAYMENT)
+  amountKes      Int
+  balanceKes     Int
+  purchaserName  String
+  purchaserPhone String
+  purchaserEmail String
+  recipientName  String
+  recipientEmail String         @default("")
+  recipientPhone String         @default("")
+  /// EMAIL or WHATSAPP
+  deliverVia     String
+  message        String         @default("")
+  expiresAt      DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime       @default(now())
+
+  payments    Payment[]
+  redemptions GiftRedemption[]
+}
+
+model GiftRedemption {
+  id        String   @id @default(cuid())
+  cardId    String
+  card      GiftCard @relation(fields: [cardId], references: [id])
+  amountKes Int
+  note      String   @default("")
+  byLabel   String
+  createdAt DateTime @default(now())
+
+  @@index([cardId])
+}
+
+// ─── Staff, audit, settings ──────────────────────────────────────────────
+
+enum AdminRole {
+  OWNER
+  MANAGER
+  HOST
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  role         AdminRole
+  passwordHash String
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  active       Boolean   @default(true)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  sessions AdminSession[]
+  audits   AuditLog[]
+}
+
+model AdminSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pending2fa Boolean   @default(false)
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorId    String?
+  actor      AdminUser? @relation(fields: [actorId], references: [id])
+  /// "system" for cron and webhooks, "guest" for guest actions, else the staff email.
+  actorLabel String
+  action     String
+  entity     String
+  entityId   String?
+  detail     Json?
+  ip         String?
+  createdAt  DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+enum Channel {
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum DeliveryStatus {
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model NotificationLog {
+  id        String         @id @default(cuid())
+  channel   Channel
+  kind      String
+  /// Masked recipient.
+  to        String
+  subject   String?
+  /// Booking, enquiry or gift-card reference, when there is one.
+  ref       String?
+  status    DeliveryStatus
+  error     String?
+  createdAt DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([ref])
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+model RateBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+model Counter {
+  key   String @id
+  value Int
+}

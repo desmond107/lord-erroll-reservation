@@ -1,0 +1,58 @@
+{
+  "name": "lord-erroll-reservations",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Lord Erroll Gourmet Restaurant: online reservations, deposits, event enquiries, gift cards and the admin dashboard",
+  "scripts": {
+    "dev": "next dev -p 3231",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server prisma/seed.ts",
+    "admin:create": "tsx --env-file-if-exists=.env --conditions=react-server scripts/create-admin.ts",
+    "cron:tick": "tsx --env-file-if-exists=.env --conditions=react-server scripts/run-tick.ts",
+    "test": "tsx --env-file-if-exists=.env --conditions=react-server scripts/smoke.ts",
+    "e2e": "tsx --env-file-if-exists=.env --conditions=react-server scripts/e2e.ts",
+    "backup": "bash scripts/backup.sh"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "^15.5.29",
+    "otplib": "^12.0.1",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.19.43",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "playwright-core": "^1.54.2",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "sharp@0.35.5": true
+  }
+}

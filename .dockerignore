@@ -1,0 +1,7 @@
+node_modules
+.next
+.next-build
+.env
+storage
+backups
+e2e-output
