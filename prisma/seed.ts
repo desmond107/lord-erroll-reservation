@@ -56,21 +56,27 @@ async function main() {
 
   if ((await prisma.menuCourse.count()) === 0) {
     const menu: [string, [string, string, string[], number?][]][] = [
-      ["Starter", [
-        ["Roast butternut and ginger soup", "Toasted pumpkin seeds, warm bread roll", ["vegan", "gluten-free"]],
-        ["Smoked salmon and dill", "Horseradish cream, pickled cucumber, rye", []],
-        ["Chicken liver parfait", "Spiced plum chutney, toasted brioche", []],
+      ["The Apéritif – Amuse-Bouche", [
+        ["Winter Truffle Kiss", "Wild Mushroom & Black Truffle Tartlet, Aged Parmesan Crisp, Delicate Herb Oil and Truffle Espuma", []],
       ]],
-      ["Main course", [
-        ["Roast turkey with all the trimmings", "Sage and onion stuffing, roast potatoes, cranberry sauce, pan gravy", []],
-        ["Honey-glazed gammon", "Cloves, mustard mash, braised red cabbage", ["gluten-free"]],
-        ["Grilled beef fillet", "Red wine jus, dauphinoise potatoes, seasonal greens", ["gluten-free"], 900],
-        ["Wild mushroom and chestnut Wellington", "Roast roots, thyme gravy", ["vegan", "contains-nuts"]],
+      ["Sea & Land Elegance – Starter", [
+        ["Crispy Alligator Salad", "Crispy Alligator Medallions, Citrus Segments, Avocado Silk, Pickled Shallots, Microgreens and Tamarind–Honey Vinaigrette", []],
+        ["The Royal Prawn Cake", "Golden Pan-Seared Prawn Cake, Confit Lemon, Delicate Salmon Caviar and Saffron Rémoulade", []],
+        ["A Christmas Garden", "Honey-Roasted Pear, Whipped Blue Cheese, Caramelised Walnuts, Pomegranate Pearls, Baby Leaves and Aged Balsamic Reduction", ["contains-nuts"]],
       ]],
-      ["Dessert", [
-        ["Traditional Christmas pudding", "Brandy custard", ["vegetarian", "contains-nuts"]],
-        ["Dark chocolate and orange tart", "Vanilla cream", ["vegetarian"]],
-        ["Fresh fruit platter", "Passion fruit syrup", ["vegan", "gluten-free"]],
+      ["The Festive Soup", [
+        ["Roasted Butternut & Pecan Velouté", "Slow-Roasted Butternut, Toasted Pecans, Maple Cream, Spiced Cranberry Relish and Pumpkin Seed Crumble", ["contains-nuts"]],
+      ]],
+      ["The Palate Awakener", [
+        ["Pomegranate & Cranberry Champagne Granita", "Champagne Granita, Fresh Pomegranate Pearls, Cranberry Reduction and a Hint of Rose and Lime", []],
+      ]],
+      ["The Christmas Grand Main", [
+        ["The Lord Erroll Beef Wellington", "Perfectly Cooked Beef Fillet wrapped in Mushroom Duxelles and Golden Puff Pastry, Truffled Jus, Pommes Anna, Glazed Baby Carrots and Buttered Fine Green Beans", []],
+        ["Christmas Duck Royale", "Roasted Smoked Duck Breast, Orange-Infused Sweet Potato Purée, Pumpkin and Cottage Cheese Dumpling, Baby Spinach and Vanilla-Orange Jus", []],
+        ["Ocean Royale", "Teriyaki-glazed Crispy-Skin Salmon, Butter-Poached King Prawns, Silky Rocket Purée and Beurre Blanc", []],
+      ]],
+      ["The Grand Finale – A Christmas Surprise", [
+        ["The Lord Erroll Christmas Sphere", "A Magnificent Valrhona Chocolate Dome filled with Spiced Christmas Chocolate Mousse, Cranberry and Raspberry Compote, Candied Hazelnut Praline and Madagascan Vanilla Bean Ice Cream. Finished Tableside with Warm Cinnamon-Spiced Chocolate Sauce, and Accompanied by Miniature Christmas Petits Fours.", ["contains-nuts"]],
       ]],
     ];
     for (const [i, [name, dishes]] of menu.entries()) {
@@ -79,7 +85,7 @@ async function main() {
     await prisma.setting.upsert({
       where: { key: "menu" },
       update: {},
-      create: { key: "menu", value: { live: !production, title: "The Christmas Menu", intro: "Three courses, with mince pies and coffee to finish.", pricePerHeadKes: 5500, note: "Please tell us about any allergies when you book. Dishes may change with the market.", sample: true } },
+      create: { key: "menu", value: { live: !production, title: "The Christmas Menu", intro: "A Six-Course Culinary Journey", pricePerHeadKes: 5500, note: "Please tell us about any allergies when you book. Dishes may change with the market.", sample: true } },
     });
     console.log(`✓ Christmas menu (SAMPLE dishes and price; ${production ? "not live" : "live for development"})`);
   }
@@ -100,7 +106,7 @@ async function main() {
     const y = new Date().getUTCFullYear();
     await prisma.offer.createMany({
       data: [
-        { title: "Christmas Day Lunch", summary: "Three festive courses with all the trimmings, crackers on the table and mince pies to finish.", priceLabel: "KES 5,500 per guest", occasion: "christmas", imageUrl: "/images/dining-round.jpg", validFrom: null, validTo: `${y}-12-25`, sortOrder: 0, sample: true, active: !production },
+        { title: "Christmas Day Lunch", summary: "A six-course culinary journey, from the Winter Truffle Kiss to The Lord Erroll Christmas Sphere, finished tableside.", priceLabel: "KES 5,500 per guest", occasion: "christmas", imageUrl: "/images/dining-round.jpg", validFrom: null, validTo: `${y}-12-25`, sortOrder: 0, sample: true, active: !production },
         { title: "The Office Party Table", summary: "The Christmas menu and a festive drinks package for your whole team, at one long table.", priceLabel: "From KES 8,000 per guest", occasion: "office-party", imageUrl: "/images/dining-long.jpg", validFrom: null, validTo: `${y}-12-23`, sortOrder: 1, sample: true, active: !production },
         { title: "New Year's Eve Dinner", summary: "Dinner on the verandah, a glass of sparkling at midnight and the Highlander Bar open late.", priceLabel: "Booking now", occasion: "friends", imageUrl: "/images/verandah-1.jpg", validFrom: null, validTo: `${y}-12-31`, sortOrder: 2, sample: true, active: !production },
       ],

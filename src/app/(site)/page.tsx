@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { OCCASIONS, SITE } from "@/lib/site";
+import { FESTIVE, OCCASIONS, SITE } from "@/lib/site";
+import { HollyMark, PineCorner, RibbonBow, Snow } from "@/components/Festive";
 import { getSettings } from "@/lib/settings";
 import { galleryPhotos, liveOffers } from "@/lib/public";
 import { loadFloor } from "@/lib/availability";
@@ -31,6 +32,14 @@ export default async function Home() {
       <section className="on-dark relative isolate overflow-hidden" aria-labelledby="hero-title">
         <Image src="/images/hero.jpg" alt="The lantern-lit verandah at The Lord Erroll, tables laid for dinner" fill priority sizes="100vw" quality={70} className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#06170f]/85 via-[#06170f]/60 to-[#06170f]/90" />
+        {FESTIVE && (
+          <>
+            <div className="fx-glow absolute inset-0 -z-10" aria-hidden="true" />
+            <Snow />
+            <PineCorner bauble seed={5} className="fx-corner fx-tl w-[clamp(8.5rem,27vw,20rem)]" />
+            <PineCorner bauble seed={6} className="fx-corner fx-tr w-[clamp(8.5rem,27vw,20rem)]" />
+          </>
+        )}
         <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-3xl flex-col items-center justify-center px-5 py-20 text-center">
           <Crest size={92} priority className="fade-rise" alt="" />
           <p className="eyebrow fade-rise mt-7" style={{ animationDelay: "120ms" }}>Celebrate with us · Nairobi</p>
@@ -94,7 +103,14 @@ export default async function Home() {
           </ul>
         )}
         {settings.menu.live && (
-          <Reveal className="on-dark gold-frame mx-auto mt-12 flex max-w-6xl flex-col items-center gap-6 px-6 py-10 text-center md:flex-row md:justify-between md:px-12 md:text-left">
+          <Reveal className="on-dark gold-frame relative isolate mx-auto mt-16 flex max-w-6xl flex-col items-center gap-6 px-6 pt-16 pb-10 md:py-10 text-center md:flex-row md:justify-between md:px-12 md:text-left">
+            {FESTIVE && (
+              <>
+                <PineCorner seed={7} className="fx-corner fx-tl fx-out w-[clamp(4.5rem,10vw,7rem)]" />
+                <PineCorner seed={8} className="fx-corner fx-tr fx-out w-[clamp(4.5rem,10vw,7rem)]" />
+                <RibbonBow className="fx-bow w-28" />
+              </>
+            )}
             <div>
               <div className="eyebrow">Now booking</div>
               <h3 className="mt-2 font-serif text-[2rem] leading-tight">{settings.menu.title}</h3>
@@ -138,7 +154,8 @@ export default async function Home() {
       <section id="gift-cards" className="scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28" aria-labelledby="gift-title">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           <Reveal>
-            <div className="on-dark bg-vignette gold-frame mx-auto flex aspect-[1.6/1] w-full max-w-md flex-col justify-between p-7 shadow-2xl">
+            <div className="on-dark bg-vignette gold-frame relative mx-auto flex aspect-[1.6/1] w-full max-w-md flex-col justify-between p-7 shadow-2xl">
+              {FESTIVE && <RibbonBow className="fx-bow w-24" />}
               <div className="flex items-start justify-between">
                 <Crest size={54} alt="" />
                 <div className="eyebrow">Gift card</div>
@@ -163,7 +180,14 @@ export default async function Home() {
       </section>
 
       {/* ── Closing call ── */}
-      <section className="bg-ivory px-4 py-20 text-center sm:px-6" aria-labelledby="cta-title">
+      <section className="bg-ivory relative isolate overflow-hidden px-4 py-20 text-center sm:px-6 sm:py-24" aria-labelledby="cta-title">
+        {FESTIVE && (
+          <>
+            <PineCorner seed={9} className="fx-corner fx-bl w-[clamp(6rem,20vw,15rem)]" />
+            <PineCorner seed={10} className="fx-corner fx-br w-[clamp(6rem,20vw,15rem)]" />
+            <HollyMark className="mx-auto mb-5 h-7 w-16" />
+          </>
+        )}
         <h2 id="cta-title" className="display mx-auto max-w-2xl text-[2.1rem] sm:text-[2.7rem]">Your table is waiting</h2>
         <p className="mx-auto mt-4 max-w-lg text-ink-soft">Parties of up to {settings.booking.onlineMaxGuests} can book online. For larger groups, weddings and corporate events, our events team will look after you.</p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

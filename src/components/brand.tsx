@@ -1,3 +1,5 @@
+import { HollyMark } from "./Festive";
+import { FESTIVE } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -35,6 +37,7 @@ export function GoldRule({ className = "" }: { className?: string }) {
 export function SectionHead({ eyebrow, title, intro, className = "", id }: { eyebrow?: string; title: React.ReactNode; intro?: React.ReactNode; className?: string; id?: string }) {
   return (
     <div className={`mx-auto max-w-2xl text-center ${className}`}>
+      {FESTIVE && <HollyMark className="mx-auto mb-4 h-7 w-16" />}
       {eyebrow && <div className="eyebrow mb-4">{eyebrow}</div>}
       <h2 id={id} className="display text-[2.2rem] sm:text-[2.9rem]">{title}</h2>
       <GoldRule className="mt-6" />

@@ -140,7 +140,9 @@ export function BookingWizard(p: Props) {
   // ── Derived ──
   const service = day?.services.find((x) => x.key === s.serviceKey) ?? null;
   const setMenuOnly = !!day?.setMenuOnly && day.date === s.date;
-  const guestList = useMemo(() => Array.from({ length: s.guests }, (_, i) => s.guestDetails[i] ?? blankGuest()), [s.guests, s.guestDetails]);
+  // A course with a single dish needs no choosing: every guest has it.
+  const fixedChoices = useMemo(() => Object.fromEntries(p.courses.filter((c) => c.dishes.length === 1).map((c) => [c.id, c.dishes[0].id])), [p.courses]);
+  const guestList = useMemo(() => Array.from({ length: s.guests }, (_, i) => { const g = s.guestDetails[i] ?? blankGuest(); return { ...g, choices: { ...g.choices, ...fixedChoices } }; }), [s.guests, s.guestDetails, fixedChoices]);
   const setGuest = (i: number, patch: Partial<Guest>) => {
     const next = guestList.map((g, j) => (j === i ? { ...g, ...patch } : g));
     set({ guestDetails: next });
@@ -602,7 +604,7 @@ function GuestCard({ i, g, perGuest, courses, onChange }: { i: number; g: Guest;
     <div className="card p-4">
       <div className="font-semibold">Guest {i + 1}</div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {courses.filter((c) => c.dishes.length).map((c) => (
+        {courses.filter((c) => c.dishes.length > 1).map((c) => (
           <div key={c.id} className="field">
             <label htmlFor={`c-${i}-${c.id}`}>{c.name}</label>
             <select id={`c-${i}-${c.id}`} className="input" value={g.choices[c.id] ?? ""} onChange={(e) => onChange({ choices: { ...g.choices, [c.id]: e.target.value } })}>

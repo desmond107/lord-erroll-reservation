@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Lockup } from "./brand";
+import { LightString } from "./Festive";
+import { FESTIVE } from "@/lib/site";
 
 const NAV = [
   { href: "/#occasions", label: "Occasions" },
@@ -21,7 +23,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/book" className="btn btn-gold btn-sm">Book a Table</Link>
-          <details className="relative lg:hidden">
+          <details className="relative z-10 lg:hidden">
             <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center border border-line-dark text-gold-light [&::-webkit-details-marker]:hidden" aria-label="Menu">
               <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="1.5" /></svg>
             </summary>
@@ -33,6 +35,7 @@ export function SiteHeader() {
           </details>
         </div>
       </div>
+      {FESTIVE && <LightString className="absolute inset-x-0 top-full" />}
     </header>
   );
 }

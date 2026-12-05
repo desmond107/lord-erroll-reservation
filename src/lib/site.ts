@@ -74,3 +74,6 @@ export const ENQUIRY_STATUS_LABEL: Record<string, string> = {
 export const ENQUIRY_PIPELINE = ["NEW", "CONTACTED", "QUOTE_SENT", "DEPOSIT_PAID", "CONFIRMED", "COMPLETED"] as const;
 
 export const BOOKING_STEPS = ["Occasion", "Date & time", "Seating", "Menu", "Your details", "Review & deposit", "Confirmation"];
+
+/** Christmas decorations on the public site (lights, garlands, holly, snow). Set to false after the season. */
+export const FESTIVE = true;
