@@ -15,7 +15,7 @@ export default async function Offers() {
       {o && <input type="hidden" name="id" value={o.id} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="field block"><span className="label">Title</span><input name="title" required maxLength={100} defaultValue={o?.title} className="input" /></label>
-        <label className="field block"><span className="label">Price line</span><input name="priceLabel" maxLength={60} defaultValue={o?.priceLabel} className="input" placeholder="KES 5,500 per guest" /></label>
+        <label className="field block"><span className="label">Price line</span><input name="priceLabel" maxLength={60} defaultValue={o?.priceLabel} className="input" placeholder="KES 8,500 per guest" /></label>
         <label className="field block sm:col-span-2"><span className="label">Description</span><textarea name="summary" required maxLength={400} defaultValue={o?.summary} className="input" /></label>
         <label className="field block"><span className="label">Shows from (optional)</span><input name="validFrom" type="date" defaultValue={o?.validFrom ?? ""} className="input" /></label>
         <label className="field block"><span className="label">Shows until (optional)</span><input name="validTo" type="date" defaultValue={o?.validTo ?? ""} className="input" /></label>

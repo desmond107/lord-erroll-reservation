@@ -85,7 +85,7 @@ async function main() {
     await prisma.setting.upsert({
       where: { key: "menu" },
       update: {},
-      create: { key: "menu", value: { live: !production, title: "The Christmas Menu", intro: "A Six-Course Culinary Journey", pricePerHeadKes: 5500, note: "Please tell us about any allergies when you book. Dishes may change with the market.", sample: true } },
+      create: { key: "menu", value: { live: !production, title: "The Christmas Menu", intro: "A Six-Course Culinary Journey", pricePerHeadKes: 8500, note: "Please tell us about any allergies when you book. Dishes may change with the market.", sample: true } },
     });
     console.log(`✓ Christmas menu (SAMPLE dishes and price; ${production ? "not live" : "live for development"})`);
   }
@@ -106,7 +106,7 @@ async function main() {
     const y = new Date().getUTCFullYear();
     await prisma.offer.createMany({
       data: [
-        { title: "Christmas Day Lunch", summary: "A six-course culinary journey, from the Winter Truffle Kiss to The Lord Erroll Christmas Sphere, finished tableside.", priceLabel: "KES 5,500 per guest", occasion: "christmas", imageUrl: "/images/dining-round.jpg", validFrom: null, validTo: `${y}-12-25`, sortOrder: 0, sample: true, active: !production },
+        { title: "Christmas Day Lunch", summary: "A six-course culinary journey, from the Winter Truffle Kiss to The Lord Erroll Christmas Sphere, finished tableside.", priceLabel: "KES 8,500 per guest", occasion: "christmas", imageUrl: "/images/dining-round.jpg", validFrom: null, validTo: `${y}-12-25`, sortOrder: 0, sample: true, active: !production },
         { title: "The Office Party Table", summary: "The Christmas menu and a festive drinks package for your whole team, at one long table.", priceLabel: "From KES 8,000 per guest", occasion: "office-party", imageUrl: "/images/dining-long.jpg", validFrom: null, validTo: `${y}-12-23`, sortOrder: 1, sample: true, active: !production },
         { title: "New Year's Eve Dinner", summary: "Dinner on the verandah, a glass of sparkling at midnight and the Highlander Bar open late.", priceLabel: "Booking now", occasion: "friends", imageUrl: "/images/verandah-1.jpg", validFrom: null, validTo: `${y}-12-31`, sortOrder: 2, sample: true, active: !production },
       ],

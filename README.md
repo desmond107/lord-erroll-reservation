@@ -67,7 +67,7 @@ To add another provider, see the comment at the top of `src/lib/payments/core.ts
 
 | Placeholder | Where to change it |
 | --- | --- |
-| Christmas menu dishes and the KES 5,500 price | Admin → Christmas menu (then untick "sample") |
+| Christmas menu dishes and the KES 8,500 price | Admin → Christmas menu (then untick "sample") |
 | The three festive offers | Admin → Offers |
 | Drinks package, cake and décor prices | Admin → Christmas menu → extras |
 | Table counts and seats per section; the four section descriptions | Admin → Tables and times |
